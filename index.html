@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Economics, society & philosophy masters in Europe</title>
+<meta name="claude:search" content="An interactive atlas and catalogue of English- and German-taught master's programmes in Europe in pluralist and heterodox economics, political economy, socioeconomics, philosophy and economics, PPE, sociology, behavioural economics and technology policy. Filter by degree, duration, tuition, city size, country and region on a map or a list, rate and rank programmes, and compare them side by side. Like a university course finder with a personal shortlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE: a calm, practical study-planning tool — a newspaper graphics desk, not a brochure.
+   IDEA: an atlas index — every programme is a pin on the map and a line in the catalogue.
+   PICTURE: the map of Europe itself, with cities sized by how many programmes match you.
+   COLOUR and TYPE: ice ground, deep ink, one hot-pink accent for "mine"; Space Grotesk + Inter.
+   LAYOUT: top bar with views, filter rail on the left (drawer on phones), view fills the rest. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0b2f3e);--ink:light-dark(#06222e,#e6f4f9);
+ --mute:light-dark(#4b6874,#93b3c0);--line:light-dark(#b9dbe7,#1d4a5c);--acc:#ff2e7e;--acc-ink:#fff;
+ --sea:light-dark(#cfe8f1,#082a38);--land:light-dark(#f7fcfe,#0f3a4b);--border:light-dark(#9ccbdc,#2a5d71);
+ --fade:light-dark(#9fb8c2,#3e6474);--ok:light-dark(#00795a,#4fd6a8);--warn:light-dark(#9a5b00,#ffc266)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px max(2vw,12px);background:var(--ink);color:var(--bg);position:sticky;top:0;z-index:1500}
+@media(max-width:600px){.top h1 small{display:none}.top h1{font-size:18px}.tabs a{min-height:38px;padding:0 10px;font-size:14px}.pay{font-size:12px}}
+.top h1{font-size:20px;letter-spacing:-.01em;margin-right:auto}
+.top h1 small{display:block;font:500 12px Inter,sans-serif;opacity:.75}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;color:var(--bg)}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs a .n{margin-left:6px;background:var(--acc);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;line-height:18px}
+.pay{display:flex;align-items:center;gap:6px;font-size:13px}
+.seg{display:inline-flex;border:1px solid currentColor;border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+</style>
+<header class="top">
+  <h1>Econ, society &amp; philosophy masters <small>English- and German-taught programmes across Europe: pluralist economics, PPE, socioeconomics &amp; more</small></h1>
+  <nav class="tabs" aria-label="Views">
+    <a href="#map" data-v="map">Map</a>
+    <a href="#list" data-v="list">List</a>
+    <a href="#ranking" data-v="ranking">My ranking<span class="n" id="nMine" hidden></span></a>
+    <a href="#compare" data-v="compare">Compare<span class="n" id="nCmp" hidden></span></a>
+  </nav>
+  <div class="pay">I pay fees as <span class="seg" id="payAs"><button data-p="EU">EU/EEA</button><button data-p="NON">non-EU</button></span></div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);height:calc(100dvh - 60px)}
+.rail{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px 16px 40px}
+.rail h2{font-size:18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.rail .reset{border:1px solid var(--line);background:transparent;border-radius:8px;padding:4px 10px;font-size:13px}
+.fg{border-top:1px solid var(--line);padding:12px 0}
+.fg>label,.fg>.lab{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.fg input[type=search],.fg select{width:100%;min-height:42px;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--border);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;min-height:34px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.range{display:flex;align-items:center;gap:10px}
+.range input{flex:1;accent-color:var(--acc)}
+.range output{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap;min-width:84px;text-align:right}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0;min-height:34px}
+.tog input{width:18px;height:18px;accent-color:var(--acc)}
+.count{font-size:14px;color:var(--mute);margin-top:4px}
+.filterBtn{display:none}
+.main{position:relative;overflow:auto}
+@media(min-width:901px){body{display:flex;flex-direction:column;height:100dvh}.wrap{flex:1;min-height:0;height:auto}}
+@media(max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr);height:auto;min-height:calc(100dvh - var(--hh,110px))}
+ .rail{position:fixed;inset:0 auto 0 0;width:min(340px,90vw);z-index:1200;transform:translateX(-105%);transition:transform .25s;box-shadow:0 0 40px #0006}
+ .rail.open{transform:none}
+ .filterBtn{display:inline-flex;position:fixed;left:12px;bottom:14px;z-index:1100;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:0 18px;min-height:48px;align-items:center;font-weight:600;box-shadow:0 6px 18px #0005}
+ .scrim{position:fixed;inset:0;background:#0007;z-index:1150}
+}
+</style>
+<div class="wrap">
+<aside class="rail" id="rail" aria-label="Filters">
+  <h2>Filters <button class="reset" id="reset">Reset</button></h2>
+  <div class="count" id="count"></div>
+  <div class="fg"><label for="q">Search</label><input type="search" id="q" placeholder="University, city, topic…"></div>
+  <div class="fg"><span class="lab">My spreadsheet</span><span class="seg" id="fList"><button data-l="all">All</button><button data-l="list">On my list</button><button data-l="new">Not on my list</button></span></div>
+  <div class="fg"><span class="lab">Field</span><div class="chips" id="fField"></div></div>
+  <div class="fg"><span class="lab">Language of teaching</span><div class="chips" id="fLang"></div></div>
+  <div class="fg"><span class="lab">My fit rating (from spreadsheet)</span><div class="chips" id="fFit"></div></div>
+  <div class="fg"><span class="lab">Pluralism level (minimum)</span><div class="chips" id="fPl"></div></div>
+  <div class="fg"><span class="lab">Degree type</span><div class="chips" id="fDeg"></div></div>
+  <div class="fg"><span class="lab">Duration</span><div class="chips" id="fDur"></div></div>
+  <div class="fg"><span class="lab">Start semester</span><div class="chips" id="fStart"></div></div>
+  <div class="fg"><label for="fFee">Max tuition per year</label>
+    <div class="range"><input type="range" id="fFee" min="0" max="50000" step="500"><output id="fFeeOut"></output></div>
+    <label class="tog"><input type="checkbox" id="fUnknown"> Include programmes with unknown fee</label></div>
+  <div class="fg"><span class="lab">City size</span><div class="chips" id="fSize"></div></div>
+  <div class="fg"><span class="lab">Region</span><div class="chips" id="fReg"></div></div>
+  <div class="fg"><span class="lab">Country</span><div class="chips" id="fCountry"></div></div>
+  <div class="fg"><span class="lab">More</span>
+    <label class="tog"><input type="checkbox" id="fOnline"> Include online programmes</label>
+    <label class="tog"><input type="checkbox" id="fChecked"> Only programmes with checked fees</label>
+    <label class="tog"><input type="checkbox" id="fDates"> Only confirmed application dates</label>
+    <label class="tog"><input type="checkbox" id="fMine"> Only my rated / shortlisted</label>
+    <label class="tog"><input type="checkbox" id="fHideNo"> Hide programmes I marked "No"</label>
+  </div>
+  <div class="fg"><span class="lab">Non-matching programmes</span>
+    <span class="seg" id="fadeMode"><button data-m="fade">Grey out</button><button data-m="hide">Hide</button></span></div>
+</aside>
+<button class="filterBtn" id="filterBtn">Filters</button>
+
+<main class="main" id="main">
+
+<style>
+.view[hidden]{display:none!important}
+#v-map{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr)}
+#map{background:var(--sea);height:100%;min-height:420px}
+@media(max-width:900px){#v-map{position:relative;height:calc(100dvh - var(--hh,110px))}}
+.leaflet-container{font:inherit;background:var(--sea)}
+.city{display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);font:700 13px "Space Grotesk",sans-serif;border:2px solid var(--bg);box-shadow:0 2px 6px #0004}
+.city.mine{background:var(--acc);color:#fff}
+.city.off{background:var(--fade);color:var(--bg);opacity:.55;box-shadow:none}
+.mapnote{position:absolute;right:10px;bottom:24px;z-index:500;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:center;max-width:calc(100% - 20px)}
+.legend{position:absolute;left:10px;bottom:24px;z-index:500;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.7}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+@media(max-width:900px){.legend{display:none}}
+.leaflet-popup-content-wrapper{background:var(--panel);color:var(--ink);border-radius:12px}
+.leaflet-popup-tip{background:var(--panel)}
+.leaflet-popup-content{margin:12px 14px;max-height:320px;overflow:auto;width:min(300px,70vw)!important}
+.pop h3{font-size:17px;margin-bottom:6px}
+.pop button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;padding:8px 2px;font-size:14px;min-height:44px}
+.pop button.off{opacity:.45}
+.pop button b{display:block;font-weight:600}
+.pop button span{color:var(--mute);font-size:12px}
+</style>
+<section id="v-map" class="view" hidden>
+  <div id="map" role="application" aria-label="Map of programmes"></div>
+  <div class="legend"><div><i style="background:var(--ink)"></i>city with matching programmes</div><div><i style="background:var(--acc)"></i>contains one of mine</div><div><i style="background:var(--fade)"></i>no match (greyed)</div></div>
+  <div class="mapnote"><label class="tog" style="padding:0;min-height:0"><input type="checkbox" id="tiles"> Detailed street map</label><span id="tileMsg" style="color:var(--mute)"></span></div>
+</section>
+
+<style>
+.vpad{padding:clamp(14px,2.5vw,28px)}
+.lhead{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.lhead h2{font-size:clamp(24px,3vw,34px)}
+.lhead select{min-height:42px;border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.card.off{opacity:.42}
+.card.mine{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.card h3{font-size:18px}
+.card .uni{color:var(--mute);font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.facts span{white-space:nowrap}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:0 4px 4px 0}
+.pl{font:700 12px "Space Grotesk",sans-serif;border-radius:6px;padding:2px 7px;background:var(--ink);color:var(--bg)}
+.pl[data-l="2"]{background:var(--mute)}.pl[data-l="1"]{background:transparent;color:var(--ink);border:1px solid var(--border)}
+.est{color:var(--warn);font-size:12px}
+.uns{display:inline-block;font:600 11px Inter,sans-serif;color:var(--warn);border:1px dashed currentColor;border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}
+.when{font-size:13px;display:grid;gap:2px;border-top:1px solid var(--line);padding-top:6px}
+.when b{display:inline-block;width:48px;color:var(--mute);font-weight:600}
+.mail{overflow-wrap:anywhere}
+.mylist{display:inline-block;font:600 12px Inter,sans-serif;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:1px 7px;margin:0 6px 2px 0}
+.lang{display:inline-block;font:600 12px Inter,sans-serif;color:var(--warn);border:1px solid currentColor;border-radius:6px;padding:1px 7px;margin:0 6px 2px 0}
+.lang.en{color:var(--ok)}.lang.de{color:light-dark(#7a2e00,#ffb27a)}
+.ok{color:var(--ok);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto}
+.btn{border:1px solid var(--border);background:transparent;border-radius:8px;padding:0 12px;min-height:40px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.stars{display:inline-flex}
+.stars button{border:0;background:transparent;font-size:22px;line-height:1;padding:4px 2px;min-width:30px;min-height:40px;color:var(--fade)}
+.stars button.on{color:var(--acc)}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+</style>
+<section id="v-list" class="view vpad" hidden>
+  <div class="lhead"><h2 id="listTitle">Programmes</h2>
+    <label>Sort <select id="sort">
+      <option value="score">Best match (my weights)</option><option value="stars">My stars</option>
+      <option value="fee">Tuition, low → high</option><option value="total">Est. total cost</option>
+      <option value="pl">Pluralism, high → low</option><option value="months">Duration, short → long</option>
+      <option value="country">Country</option><option value="name">Name</option></select></label></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<style>
+.rk{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media(max-width:1100px){.rk{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h3{font-size:18px;margin-bottom:4px}
+.box p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ol li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:grab;touch-action:pan-y}
+.ol li.drag{opacity:.5}.ol li.over{border-color:var(--acc);border-width:2px}
+.ol .pos{font:700 22px "Space Grotesk",sans-serif;text-align:center}
+.ol .t b{display:block;font-size:15px}.ol .t span{font-size:13px;color:var(--mute)}
+.ol .mv{display:flex;gap:4px}.ol .mv button{width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:transparent}
+.score{font:700 14px "Space Grotesk",sans-serif;color:var(--acc);white-space:nowrap}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 110px 34px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.w input{accent-color:var(--acc)}
+.w output{text-align:right;font-variant-numeric:tabular-nums}
+.pref{display:grid;gap:6px;margin-top:10px;font-size:14px}
+.pref select{min-height:40px;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:0 8px}
+textarea.io{width:100%;min-height:90px;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:8px;font:13px/1.4 ui-monospace,monospace}
+</style>
+<section id="v-ranking" class="view vpad" hidden>
+  <div class="lhead"><h2>My ranking</h2><div class="row"><button class="btn" id="sortByScore">Order by match score</button></div></div>
+  <div class="rk">
+    <div>
+      <p style="margin:0 0 10px;color:var(--mute);font-size:14px">Every programme you star or give a status appears here. Drag to reorder (or use ▲▼). Your order, stars and notes are saved in this browser.</p>
+      <ol class="ol" id="rankList"></ol>
+    </div>
+    <div style="display:grid;gap:14px">
+      <div class="box"><h3>What matters to me</h3><p>These weights compute the match score used for sorting.</p>
+        <div id="weights"></div>
+        <div class="pref">
+          <label>Preferred city size <select id="prefSize"><option value="">No preference</option></select></label>
+          <label>Preferred duration <select id="prefDur"><option value="">No preference</option><option value="12">About 1 year</option><option value="18">About 1.5 years</option><option value="24">About 2 years</option></select></label>
+        </div>
+      </div>
+      <div class="box"><h3>Backup &amp; move devices</h3><p>Your data lives only in this browser. Copy it to keep a backup, or paste it on your phone/laptop.</p>
+        <div class="row" style="margin-bottom:8px"><button class="btn pri" id="exp">Copy my data</button><button class="btn" id="dl">Download file</button><button class="btn" id="csv">Copy ranking as table</button></div>
+        <textarea class="io" id="ioBox" placeholder="Paste exported data here, then press Import"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="imp">Import pasted data</button><label class="btn">Import file<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
+        <div class="count" id="ioMsg" role="status"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cmp{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.cmp table{border-collapse:collapse;width:100%;min-width:640px}
+.cmp th,.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:14px}
+.cmp th{position:sticky;left:0;background:var(--panel);width:150px;font-weight:600;color:var(--mute)}
+.cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp thead td{font:700 16px "Space Grotesk",sans-serif}
+.best{color:var(--ok);font-weight:700}
+</style>
+<section id="v-compare" class="view vpad" hidden>
+  <div class="lhead"><h2>Compare</h2><div class="row"><button class="btn" id="clrCmp">Clear</button></div></div>
+  <div id="cmpBody"></div>
+</section>
+
+</main>
+</div>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#0008;padding:12px}
+.dlg[hidden]{display:none}
+.sheet{background:var(--panel);color:var(--ink);border-radius:16px;width:min(640px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:20px 22px;position:relative}
+.sheet h2{font-size:clamp(22px,3vw,28px);padding-right:44px}
+.sheet .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:22px}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:14px 0;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+@media(max-width:520px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}}
+.sheet textarea{width:100%;min-height:80px;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:8px;font-size:16px}
+.sheet select{min-height:42px;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:0 10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:3000;font-size:14px}
+</style>
+<div class="dlg" id="dlg" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="sheet"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="scrim" id="scrim" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="europe-geo.js"></script>
+<script src="programs.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=window.PROGRAMS||[], C=window.CITIES||{}, K=window.COUNTRIES||{}, F=window.FIELDS||{}, R=window.RATES||{EUR:1};
+const KEY='pluralist-masters-v1';
+const STATUS={'':'—',fav:'Shortlist',maybe:'Maybe',applied:'Applied',offer:'Offer received',no:'No'};
+const SIZES=[['metro','Metropolis 1M+'],['large','Large 300k–1M'],['medium','Medium 100–300k'],['small','Small <100k']];
+const DUR=[['s','≤ 1 year'],['m','13–18 months'],['l','19–24 months']];
+const PL={3:'Core pluralist',2:'Strong pluralist elements',1:'Related field'};
+const WEIGHTS=[['pl','Pluralism'],['fit','My fit rating'],['cost','Low total cost'],['stars','My stars'],['size','City size match'],['dur','Duration match']];
+const FITV={'Strong':1,'Good':.75,'Check prereqs':.45,'Stretch':.2};
+const LANGS=[['English','English only'],['bilingual','English + German / French'],['German','German'],['Unconfirmed','Not confirmed']];
+const langKey=p=>p.lang==='English'||p.lang==='German'||p.lang==='Unconfirmed'?p.lang:'bilingual';
+
+/* ---------- derived data ---------- */
+const sizeOf=pop=>pop>=1?'metro':pop>=.3?'large':pop>=.1?'medium':'small';
+P.forEach(p=>{p.lang=p.lang||'English';p.intAut=/sep|oct|aug|autumn|fall|winter|michaelmas/i.test(p.start||'')||!p.start;p.intSpr=/summer|spring|feb|jan|march|mar\b|apr/i.test(p.start||'');p.mUnknown=p.months==null;if(p.mUnknown)p.months=24;p.fitKey=p.fit||'none';const c=C[p.city]||[50,10,.5,1000];p.lat=c[0];p.lng=c[1];p.pop=c[2];p.living=c[3];p.size=sizeOf(c[2]);
+  p.country=(K[p.cc]||[p.cc])[0];p.region=(K[p.cc]||[,'Other'])[1];p.format=p.format||'campus';
+  p.degType=/joint|double|mundus/i.test(p.degree)?'Joint/Double':/MSc/.test(p.degree)?'MSc':/MPhil/.test(p.degree)?'MPhil':/MPA|MPP/.test(p.degree)?'MPA/MPP':/(^|\s)MA\b/.test(p.degree)?'MA':'Master (other)';
+  p.dur=p.months<=12?'s':p.months<=18?'m':'l';});
+const feeYear=(p,pay)=>{const v=pay==='NON'?p.feeNon:p.feeEU;return v==null?null:Math.round(v*(R[p.cur]||1));};
+const living=p=>p.format==='online'?0:p.living;
+const total=(p,pay)=>{const f=feeYear(p,pay);return f==null?null:Math.round(f*p.months/12+living(p)*p.months);};
+const uns=(ok,t='unsure')=>ok?'':` <span class="uns">${t}</span>`;
+const dura=p=>p.mUnknown?'length ?':p.months+' months';
+const langLabel=p=>p.lang==='Unconfirmed'?'Language not confirmed':p.lang==='English'?'English-taught':p.lang==='German'?'German-taught':'Taught in '+p.lang.replace('/',' + ');
+const langBadge=p=>`<span class="lang ${p.lang==='English'?'en':p.lang==='German'?'de':'mix'}">${esc(langLabel(p))}</span>`;
+const eur=n=>n==null?'unknown':'€'+n.toLocaleString('en-GB');
+
+/* ---------- state ---------- */
+const DEF={pay:'EU',mode:'fade',r:{},order:[],cmp:[],f:{q:'',field:[],pl:0,deg:[],dur:[],fee:50000,unknown:true,size:[],reg:[],country:[],online:true,checked:false,mine:false,hideNo:false,list:'all',lang:[],fit:[],start:[],dates:false},w:{pl:3,fit:2,cost:2,stars:3,size:1,dur:1},prefSize:'',prefDur:'',sort:'score',tiles:false};
+let S;
+try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||'{}'));S.f=Object.assign(structuredClone(DEF.f),S.f);S.w=Object.assign({},DEF.w,S.w);}catch(e){S=structuredClone(DEF);}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const rec=id=>S.r[id]||{};
+const isMine=id=>{const r=rec(id);return !!(r.stars||r.status);};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2200);};
+
+/* ---------- filtering & scoring ---------- */
+function match(p){const f=S.f,r=rec(p.id);
+  if(f.list==='list'&&!p.list)return false;if(f.list==='new'&&p.list)return false;
+  if(f.lang.length&&!f.lang.includes(langKey(p)))return false;
+  if(f.fit.length&&!f.fit.includes(p.fitKey))return false;
+  if(f.start.length&&!f.start.some(x=>x==='aut'?p.intAut:p.intSpr))return false;
+  if(f.dates&&!p.applySure)return false;
+  if(f.q){const hay=(p.name+' '+p.uni+' '+p.city+' '+p.country+' '+p.note+' '+p.lang+' '+(p.start||'')+' '+(p.apply||'')+' '+(p.email||'')+' '+p.fields.map(x=>F[x]).join(' ')).toLowerCase();
+    if(!f.q.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))return false;}
+  if(f.field.length&&!p.fields.some(x=>f.field.includes(x)))return false;
+  if(p.pl<f.pl)return false;
+  if(f.deg.length&&!f.deg.includes(p.degType))return false;
+  if(f.dur.length&&!f.dur.includes(p.dur))return false;
+  const fee=feeYear(p,S.pay);if(fee==null?!f.unknown:fee>f.fee)return false;
+  if(f.size.length&&!f.size.includes(p.size))return false;
+  if(f.reg.length&&!f.reg.includes(p.region))return false;
+  if(f.country.length&&!f.country.includes(p.cc))return false;
+  if(!f.online&&p.format==='online')return false;
+  if(f.checked&&!p.checked)return false;
+  if(f.mine&&!isMine(p.id))return false;
+  if(f.hideNo&&r.status==='no')return false;
+  return true;}
+const maxTotal=()=>Math.max(1,...P.map(p=>total(p,S.pay)||0));
+function score(p,mt){const w=S.w,r=rec(p.id);let s=0,ws=0;const add=(k,v)=>{s+=w[k]*v;ws+=w[k];};
+  add('pl',p.pl/3);
+  add('fit',FITV[p.fit]??.5);
+  const t=total(p,S.pay);add('cost',t==null?.4:1-t/mt);
+  add('stars',(r.stars||0)/5);
+  if(S.prefSize){const i=SIZES.findIndex(x=>x[0]===S.prefSize),j=SIZES.findIndex(x=>x[0]===p.size);add('size',[1,.5,.15,0][Math.abs(i-j)]);}
+  if(S.prefDur){add('dur',Math.max(0,1-Math.abs(p.months-+S.prefDur)/12));}
+  return ws?Math.round(100*s/ws):0;}
+function sorted(list){const mt=maxTotal(),k=S.sort;const big=1e12;
+  const fns={score:(a,b)=>score(b,mt)-score(a,mt),stars:(a,b)=>(rec(b.id).stars||0)-(rec(a.id).stars||0),
+   fee:(a,b)=>(feeYear(a,S.pay)??big)-(feeYear(b,S.pay)??big),total:(a,b)=>(total(a,S.pay)??big)-(total(b,S.pay)??big),
+   pl:(a,b)=>b.pl-a.pl,months:(a,b)=>a.months-b.months,country:(a,b)=>a.country.localeCompare(b.country)||a.city.localeCompare(b.city),
+   name:(a,b)=>a.name.localeCompare(b.name)};
+  return list.slice().sort(fns[k]||fns.score);}
+
+/* ---------- filter UI ---------- */
+function chips(el,items,key,multi=true){$(el).innerHTML=items.map(([v,l])=>`<button class="chip" data-v="${esc(v)}">${esc(l)}</button>`).join('');
+  $(el).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
+    if(multi){const a=S.f[key];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);}else{S.f[key]=S.f[key]==+v?0:+v;}
+    update();};}
+chips('#fField',Object.entries(F),'field');
+chips('#fPl',[[3,'3 · core'],[2,'2+ · strong'],[1,'all']],'pl',false);
+chips('#fDeg',[...new Set(P.map(p=>p.degType))].sort().map(x=>[x,x]),'deg');
+chips('#fDur',DUR,'dur');
+chips('#fSize',SIZES,'size');
+chips('#fReg',[...new Set(P.map(p=>p.region))].sort().map(x=>[x,x]),'reg');
+chips('#fLang',LANGS.map(([v,l])=>[v,l+' ('+P.filter(p=>langKey(p)===v).length+')']),'lang');
+chips('#fStart',[['aut','Autumn (Aug–Oct)'],['spr','Spring (Jan–Apr) possible']],'start');
+chips('#fFit',[['Strong','Strong'],['Good','Good'],['Check prereqs','Check prereqs'],['Stretch','Stretch'],['none','Not rated']],'fit');
+chips('#fCountry',[...new Set(P.map(p=>p.cc))].sort((a,b)=>K[a][0].localeCompare(K[b][0])).map(c=>[c,K[c][0]+' ('+P.filter(p=>p.cc===c).length+')']),'country');
+$('#prefSize').insertAdjacentHTML('beforeend',SIZES.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join(''));
+function syncFilterUI(){const f=S.f;
+  $('#q').value=f.q;$('#fFee').value=f.fee;$('#fFeeOut').textContent=f.fee>=50000?'any':'≤ '+eur(+f.fee);
+  $('#fUnknown').checked=f.unknown;$('#fOnline').checked=f.online;$('#fChecked').checked=f.checked;$('#fMine').checked=f.mine;$('#fHideNo').checked=f.hideNo;
+  const mark=(el,arr)=>$$(el+' .chip').forEach(b=>b.setAttribute('aria-pressed',arr.includes(b.dataset.v)));
+  mark('#fField',f.field);mark('#fLang',f.lang);mark('#fStart',f.start);$('#fDates').checked=f.dates;mark('#fFit',f.fit);$$('#fList button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===f.list));mark('#fDeg',f.deg);mark('#fDur',f.dur);mark('#fSize',f.size);mark('#fReg',f.reg);mark('#fCountry',f.country);
+  $$('#fPl .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===f.pl));
+  $$('#payAs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.pay));
+  $$('#fadeMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+  $('#prefSize').value=S.prefSize;$('#prefDur').value=S.prefDur;$('#sort').value=S.sort;$('#tiles').checked=S.tiles;}
+$('#q').oninput=e=>{S.f.q=e.target.value;update();};
+$('#fFee').oninput=e=>{S.f.fee=+e.target.value;update();};
+[['#fDates','dates'],['#fUnknown','unknown'],['#fOnline','online'],['#fChecked','checked'],['#fMine','mine'],['#fHideNo','hideNo']].forEach(([s,k])=>$(s).onchange=e=>{S.f[k]=e.target.checked;update();});
+$('#payAs').onclick=e=>{const b=e.target.closest('button');if(b){S.pay=b.dataset.p;update();}};
+$('#fList').onclick=e=>{const b=e.target.closest('button');if(b){S.f.list=b.dataset.l;update();}};
+$('#fadeMode').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.m;update();}};
+$('#reset').onclick=()=>{S.f=structuredClone(DEF.f);update();toast('Filters reset');};
+$('#sort').onchange=e=>{S.sort=e.target.value;update();};
+$('#prefSize').onchange=e=>{S.prefSize=e.target.value;update();};
+$('#prefDur').onchange=e=>{S.prefDur=e.target.value;update();};
+const rail=$('#rail'),scrim=$('#scrim');
+const drawer=o=>{rail.classList.toggle('open',o);scrim.hidden=!o;};
+$('#filterBtn').onclick=()=>drawer(true);scrim.onclick=()=>drawer(false);
+
+/* ---------- map ---------- */
+let map,cityLayer,tileLayer;
+function initMap(){if(map||!window.L)return;
+  map=L.map('map',{zoomControl:true,minZoom:3,maxZoom:12,worldCopyJump:false,attributionControl:true}).setView([51,10],4);
+  const css=getComputedStyle(document.documentElement);
+  const feats=(window.EUROPE_GEO||[]).map(c=>({type:'Feature',properties:{n:c.n},geometry:{type:'MultiPolygon',coordinates:c.p}}));
+  L.geoJSON({type:'FeatureCollection',features:feats},{interactive:false,style:()=>({color:css.getPropertyValue('--border').trim()||'#9ccbdc',weight:1,fillColor:css.getPropertyValue('--land').trim()||'#f7fcfe',fillOpacity:1})}).addTo(map);
+  map.attributionControl.addAttribution('Borders: Natural Earth');
+  cityLayer=L.layerGroup().addTo(map);
+  if(S.tiles)setTiles(true);
+  map.fitBounds([[36,-10],[62,26]]);}
+function setTiles(on){if(!map)return;
+  if(on&&!tileLayer){tileLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+    let errs=0;tileLayer.on('tileerror',()=>{if(++errs===3){$('#tileMsg').textContent='not available here — works once you host the site yourself';}});
+    tileLayer.on('tileload',()=>{$('#tileMsg').textContent='';});
+    tileLayer.addTo(map);tileLayer.bringToBack();}
+  else if(!on&&tileLayer){map.removeLayer(tileLayer);tileLayer=null;$('#tileMsg').textContent='';}}
+$('#tiles').onchange=e=>{S.tiles=e.target.checked;save();setTiles(S.tiles);};
+function drawMap(){if(!map)return;cityLayer.clearLayers();
+  const by={};P.forEach(p=>(by[p.city]=by[p.city]||[]).push(p));
+  Object.entries(by).forEach(([city,list])=>{const m=list.filter(match),mine=m.some(p=>isMine(p.id));
+    if(!m.length&&S.mode==='hide')return;
+    const n=m.length||list.length,sz=Math.round(24+Math.min(18,Math.sqrt(n)*6));
+    const icon=L.divIcon({className:'',html:`<div class="city ${m.length?(mine?'mine':''):'off'}" style="width:${sz}px;height:${sz}px">${m.length||list.length}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+    const mk=L.marker([list[0].lat,list[0].lng],{icon,title:city+': '+m.length+' matching',zIndexOffset:m.length?1000:0,keyboard:true});
+    const ordered=[...m,...(S.mode==='hide'?[]:list.filter(p=>!m.includes(p)))];
+    mk.bindPopup(()=>`<div class="pop"><h3>${esc(city)}, ${esc(list[0].country)}</h3>${ordered.map(p=>`<button data-open="${esc(p.id)}" class="${m.includes(p)?'':'off'}"><b>${isMine(p.id)?'♥ ':''}${esc(p.name)}</b><span>${esc(p.uni)} · ${esc(langLabel(p))} · ${p.months} mo · ${eur(feeYear(p,S.pay))}/yr</span></button>`).join('')}</div>`);
+    cityLayer.addLayer(mk);});}
+$('#map').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openDetail(b.dataset.open);});
+function focusOnMap(id){const p=P.find(x=>x.id===id);if(!p)return;location.hash='map';setTimeout(()=>{initMap();map.invalidateSize();map.setView([p.lat,p.lng],7);
+  cityLayer.eachLayer(l=>{const ll=l.getLatLng();if(ll.lat===p.lat&&ll.lng===p.lng)l.openPopup();});},60);}
+
+/* ---------- list ---------- */
+const starsHTML=(id,n)=>`<span class="stars" role="group" aria-label="My rating">${[1,2,3,4,5].map(i=>`<button data-star="${i}" data-id="${esc(id)}" class="${i<=n?'on':''}" aria-label="${i} star${i>1?'s':''}">★</button>`).join('')}</span>`;
+function cardHTML(p,on,mt){const r=rec(p.id),fee=feeYear(p,S.pay),inCmp=S.cmp.includes(p.id);
+  return `<article class="card ${on?'':'off'} ${isMine(p.id)?'mine':''}">
+   <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(p.name)}</h3><span class="pl" data-l="${p.pl}" title="${esc(PL[p.pl])}">P${p.pl}</span></div>
+   <div class="uni">${esc(p.uni)} · ${esc(p.city)}, ${esc(p.country)}</div>
+   <div>${p.list?`<span class="mylist">On my list${p.fit?' · fit: '+esc(p.fit):''}</span>`:''}${langBadge(p)}</div>
+   <div class="facts"><span>${esc(p.degree)}</span><span>${dura(p)}</span><span><b>${eur(fee)}</b>/yr</span><span>≈ ${eur(total(p,S.pay))} total*</span>${p.format==='online'?'<span>Online</span>':''}<span class="score">${score(p,mt)}% match</span></div>
+   <div>${p.fields.map(x=>`<span class="tag">${esc(F[x]||x)}</span>`).join('')}</div>
+   <div>${p.checked?'<span class="ok">✓ fee & language checked Dec 2026</span>':'<span class="est">⚠ estimate — verify on official page</span>'}${r.status?` · <b>${esc(STATUS[r.status])}</b>`:''}</div>
+   <div class="when"><div><b>Start</b> ${esc(p.start||'—')}${uns(p.startSure)}</div><div><b>Apply</b> ${esc(p.apply||'—')}${uns(p.applySure)}</div><div><b>Email</b> ${p.email?`<span class="mail">${esc(p.email)}</span>${uns(p.emailSure,'general / unsure')}`:'<span class="count">none published — use contact form</span>'}</div></div>
+   <div class="row">${starsHTML(p.id,r.stars||0)}</div>
+   <div class="row"><button class="btn pri" data-open="${esc(p.id)}">Details</button><button class="btn" data-map="${esc(p.id)}">Map</button><button class="btn" data-cmp="${esc(p.id)}" aria-pressed="${inCmp}">${inCmp?'✓ Comparing':'Compare'}</button></div>
+  </article>`;}
+function drawList(){const mt=maxTotal();const all=sorted(P);const on=all.filter(match),off=all.filter(p=>!match(p));
+  const show=S.mode==='hide'?on:[...on,...off];
+  $('#listTitle').textContent=on.length+' of '+P.length+' programmes';
+  $('#cards').innerHTML=show.length?show.map(p=>cardHTML(p,on.includes(p),mt)).join('')+`<p class="count" style="grid-column:1/-1">* Total = tuition for the whole programme + rough student living costs for the city. Fees in EUR converted at fixed rates (see programs.js).</p>`:'<div class="empty">No programme matches these filters. Try Reset.</div>';}
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-star]');if(s){const id=s.dataset.id,n=+s.dataset.star,r=S.r[id]=S.r[id]||{};r.stars=r.stars===n?0:n;touchMine(id);update();return;}
+  const o=e.target.closest('[data-open]');if(o&&!o.closest('#map')){openDetail(o.dataset.open);return;}
+  const m=e.target.closest('[data-map]');if(m){focusOnMap(m.dataset.map);return;}
+  const c=e.target.closest('[data-cmp]');if(c){toggleCmp(c.dataset.cmp);return;}
+  const cp=e.target.closest('[data-copy]');if(cp){navigator.clipboard?.writeText(cp.dataset.copy).then(()=>toast('Email copied'),()=>toast('Select the address to copy it'));return;}});
+function touchMine(id){const inO=S.order.includes(id);if(isMine(id)&&!inO)S.order.push(id);if(!isMine(id)&&inO)S.order=S.order.filter(x=>x!==id);}
+function toggleCmp(id){const i=S.cmp.indexOf(id);if(i>=0)S.cmp.splice(i,1);else{if(S.cmp.length>=4){toast('Compare up to 4 — remove one first');return;}S.cmp.push(id);toast('Added to Compare');}update();}
+
+/* ---------- detail ---------- */
+function openDetail(id){const p=P.find(x=>x.id===id);if(!p)return;const r=rec(id),mt=maxTotal();
+  const q=encodeURIComponent(p.uni+' '+p.name+' master');
+  $('#sheet').innerHTML=`<button class="x" id="dX" aria-label="Close">×</button>
+   <h2 id="dTitle">${esc(p.name)}</h2><div class="uni" style="color:var(--mute);margin-top:4px">${esc(p.uni)}</div>
+   <dl class="kv">
+    <dt>Location</dt><dd>${esc(p.city)}, ${esc(p.country)} · ${esc(p.region)} Europe · ${esc(SIZES.find(s=>s[0]===p.size)[1])}</dd>
+    <dt>Degree</dt><dd>${esc(p.degree)} · ${dura(p)}${p.ects?' · '+p.ects+' ECTS':''} · ${p.format==='online'?'online':'on campus'}${p.joint?' · multi-university':''}</dd>
+    <dt>Language</dt><dd>${langBadge(p)}${p.lang==='Unconfirmed'?' check the official page':''}</dd>
+    <dt>Start</dt><dd>${esc(p.start||'—')}${uns(p.startSure)}</dd>
+    <dt>Application window</dt><dd>${esc(p.apply||'—')}${uns(p.applySure)}</dd>
+    <dt>Contact email</dt><dd>${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a> <button class="btn" style="min-height:32px;padding:0 8px" data-copy="${esc(p.email)}">Copy</button>${uns(p.emailSure,'general address / unsure')}`:'No email published — use the contact form on the official page'}</dd>
+    ${p.list?`<dt>My spreadsheet</dt><dd>On my list${p.fit?' · fit: <b>'+esc(p.fit)+'</b>':''}</dd>`:''}
+    <dt>Tuition / year</dt><dd>EU/EEA: <b>${eur(feeYear(p,'EU'))}</b> · non-EU: <b>${eur(feeYear(p,'NON'))}</b>${p.cur!=='EUR'?` <span class="count">(original: ${p.feeEU!=null?p.feeEU.toLocaleString('en-GB'):'?'} / ${p.feeNon!=null?p.feeNon.toLocaleString('en-GB'):'?'} ${esc(p.cur)})</span>`:''}</dd>
+    <dt>Est. total</dt><dd>${eur(total(p,S.pay))} <span class="count">(${p.format==='online'?'tuition only — online':'tuition + ~€'+p.living+'/month living'}, ${S.pay==='EU'?'EU':'non-EU'} rate)</span></dd>
+    <dt>Pluralism</dt><dd>P${p.pl} — ${esc(PL[p.pl])}</dd>
+    <dt>Fields</dt><dd>${p.fields.map(x=>esc(F[x])).join(', ')}</dd>
+    <dt>Notes</dt><dd>${esc(p.note)}</dd>
+    <dt>Data</dt><dd>${p.checked?'<span class="ok">✓ checked Dec 2026</span>':'<span class="est">⚠ estimate — please verify</span>'}</dd>
+    <dt>Match score</dt><dd><span class="score">${score(p,mt)}%</span></dd>
+   </dl>
+   <div class="row" style="margin-bottom:14px">${p.url?`<a class="btn pri" href="${esc(p.url)}" target="_blank" rel="noopener">Official page ↗</a>`:''}<a class="btn" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Search the web ↗</a><button class="btn" data-map="${esc(p.id)}">Show on map</button><button class="btn" data-cmp="${esc(p.id)}" aria-pressed="${S.cmp.includes(p.id)}">Compare</button></div>
+   <h3 style="font-size:17px;margin:6px 0">My rating</h3>
+   <div class="row" style="margin:4px 0 10px">${starsHTML(p.id,r.stars||0)}
+     <label>Status <select id="dStatus">${Object.entries(STATUS).map(([v,l])=>`<option value="${v}" ${r.status===v||(!r.status&&!v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label></div>
+   <label for="dNote" style="font-weight:600;font-size:14px">My notes (deadlines, contacts, pros/cons)</label>
+   <textarea id="dNote" placeholder="e.g. deadline 15 Jan, need 2 references…">${esc(r.note||'')}</textarea>`;
+  const dlg=$('#dlg');dlg.hidden=false;dlg.dataset.id=id;$('#dX').focus();
+  $('#dX').onclick=closeDetail;
+  $('#dStatus').onchange=e=>{const rr=S.r[id]=S.r[id]||{};rr.status=e.target.value;touchMine(id);update(true);};
+  $('#dNote').oninput=e=>{const rr=S.r[id]=S.r[id]||{};rr.note=e.target.value;save();};}
+function closeDetail(){$('#dlg').hidden=true;}
+$('#dlg').onclick=e=>{if(e.target.id==='dlg')closeDetail();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();drawer(false);}});
+function refreshDetail(){const d=$('#dlg');if(!d.hidden){const st=$('#sheet').scrollTop;openDetail(d.dataset.id);$('#sheet').scrollTop=st;}}
+
+/* ---------- ranking ---------- */
+$('#weights').innerHTML=WEIGHTS.map(([k,l])=>`<div class="w"><label for="w-${k}">${esc(l)}</label><input type="range" min="0" max="5" step="1" id="w-${k}" data-w="${k}"><output id="wo-${k}"></output></div>`).join('');
+$('#weights').oninput=e=>{const k=e.target.dataset.w;if(k){S.w[k]=+e.target.value;update();}};
+function drawRanking(){P.forEach(p=>touchMine(p.id));const mt=maxTotal();
+  WEIGHTS.forEach(([k])=>{$('#w-'+k).value=S.w[k];$('#wo-'+k).textContent=S.w[k];});
+  const ids=S.order.filter(id=>P.some(p=>p.id===id));
+  $('#rankList').innerHTML=ids.length?ids.map((id,i)=>{const p=P.find(x=>x.id===id),r=rec(id);
+    return `<li draggable="true" data-id="${esc(id)}"><span class="pos">${i+1}</span>
+      <span class="t"><b>${esc(p.name)}</b><span>${esc(p.uni)} · ${esc(p.city)} · ${esc(langLabel(p))} · ${'★'.repeat(r.stars||0)}${r.status?' · '+esc(STATUS[r.status]):''} · <span class="score">${score(p,mt)}%</span></span></span>
+      <span class="mv"><button data-up="${i}" aria-label="Move up">▲</button><button data-down="${i}" aria-label="Move down">▼</button><button data-open="${esc(id)}" aria-label="Details">…</button></span></li>`;}).join('')
+   :'<li style="cursor:default;grid-template-columns:1fr"><span class="empty" style="padding:16px">Nothing here yet. Star a programme or set a status (List or Map → Details).</span></li>';}
+$('#rankList').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),d=e.target.closest('[data-down]');
+  const mv=(i,j)=>{if(j<0||j>=S.order.length)return;[S.order[i],S.order[j]]=[S.order[j],S.order[i]];update();};
+  if(u)mv(+u.dataset.up,+u.dataset.up-1);if(d)mv(+d.dataset.down,+d.dataset.down+1);});
+let dragId=null;
+$('#rankList').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-id]');if(!li)return;dragId=li.dataset.id;li.classList.add('drag');e.dataTransfer.effectAllowed='move';});
+$('#rankList').addEventListener('dragover',e=>{const li=e.target.closest('li[data-id]');if(!li||!dragId)return;e.preventDefault();$$('#rankList li').forEach(x=>x.classList.toggle('over',x===li));});
+$('#rankList').addEventListener('drop',e=>{e.preventDefault();const li=e.target.closest('li[data-id]');if(!li||!dragId)return;
+  const to=li.dataset.id;S.order=S.order.filter(x=>x!==dragId);S.order.splice(S.order.indexOf(to)+(e.offsetY>li.offsetHeight/2?1:0),0,dragId);dragId=null;update();});
+$('#rankList').addEventListener('dragend',()=>{dragId=null;$$('#rankList li').forEach(x=>x.classList.remove('drag','over'));});
+$('#sortByScore').onclick=()=>{const mt=maxTotal();S.order.sort((a,b)=>score(P.find(p=>p.id===b),mt)-score(P.find(p=>p.id===a),mt));update();toast('Ordered by match score');};
+
+/* backup */
+const exportText=()=>JSON.stringify({app:'pluralist-masters',v:1,saved:new Date().toLocaleString(),r:S.r,order:S.order,cmp:S.cmp,w:S.w,prefSize:S.prefSize,prefDur:S.prefDur,pay:S.pay});
+$('#exp').onclick=async()=>{const t=exportText();$('#ioBox').value=t;try{await navigator.clipboard.writeText(t);$('#ioMsg').textContent='Copied. Paste it somewhere safe (notes app, email to yourself).';}catch(e){$('#ioMsg').textContent='Copy blocked here — the data is in the box above; select it and copy manually.';}};
+$('#dl').onclick=async()=>{const name='my-masters-ranking.json';
+  if(window.claude&&window.claude.use){try{const d=await window.claude.use('downloads');if(d){await d.save({filename:name,data:exportText()});$('#ioMsg').textContent='Saved (if you confirmed the download).';return;}}catch(e){$('#ioMsg').textContent='Download declined or blocked — use Copy instead.';return;}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportText()],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('#ioMsg').textContent='Download started (if your browser allows it here).';}catch(e){$('#ioMsg').textContent='Downloads are blocked here — use Copy instead.';}};
+$('#csv').onclick=async()=>{const rows=[['Rank','Programme','University','City','Country','Stars','Status','Tuition €/yr','Months','Language','Fit','Start','Application window','Dates confirmed','Email','Notes']];
+  S.order.forEach((id,i)=>{const p=P.find(x=>x.id===id);if(!p)return;const r=rec(id);rows.push([i+1,p.name,p.uni,p.city,p.country,r.stars||'',STATUS[r.status||''],feeYear(p,S.pay)??'',p.mUnknown?'?':p.months,p.lang,p.fit||'',p.start||'',p.apply||'',p.applySure?'yes':'unsure',p.email||'',(r.note||'').replace(/\s+/g,' ')]);});
+  const t=rows.map(r=>r.join('\t')).join('\n');$('#ioBox').value=t;try{await navigator.clipboard.writeText(t);$('#ioMsg').textContent='Copied as a table — paste into Excel / Google Sheets.';}catch(e){$('#ioMsg').textContent='Table is in the box above — copy it manually.';}};
+function importText(t){try{const d=JSON.parse(t);if(d.app!=='pluralist-masters')throw 0;
+  Object.assign(S,{r:d.r||{},order:d.order||[],cmp:d.cmp||[],w:Object.assign({},DEF.w,d.w),prefSize:d.prefSize||'',prefDur:d.prefDur||'',pay:d.pay||S.pay});update();$('#ioMsg').textContent='Imported ✓ ('+Object.keys(S.r).length+' rated programmes)';}
+  catch(e){$('#ioMsg').textContent='That doesn\'t look like exported data from this app.';}}
+$('#imp').onclick=()=>importText($('#ioBox').value);
+$('#impFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(importText);};
+
+/* ---------- compare ---------- */
+function drawCompare(){const ps=S.cmp.map(id=>P.find(p=>p.id===id)).filter(Boolean);
+  if(!ps.length){$('#cmpBody').innerHTML='<div class="empty">Pick up to 4 programmes with the “Compare” button in the List, Map or Details.</div>';return;}
+  const mt=maxTotal(),fees=ps.map(p=>feeYear(p,S.pay)),tots=ps.map(p=>total(p,S.pay));
+  const minOf=a=>Math.min(...a.filter(x=>x!=null));
+  const row=(label,cells,num)=>`<tr><th scope="row">${label}</th>${cells.map(c=>`<td class="${num?'n':''}">${c}</td>`).join('')}</tr>`;
+  $('#cmpBody').innerHTML=`<div class="cmp"><table><thead><tr><th></th>${ps.map(p=>`<td>${esc(p.name)}<div class="count" style="font:400 13px Inter">${esc(p.uni)}</div></td>`).join('')}</tr></thead><tbody>
+   ${row('City',ps.map(p=>esc(p.city+', '+p.country)))}
+   ${row('City size',ps.map(p=>esc(SIZES.find(s=>s[0]===p.size)[1])))}
+   ${row('Degree',ps.map(p=>esc(p.degree)))}
+   ${row('Duration',ps.map(p=>dura(p)),true)}
+   ${row('Language',ps.map(p=>langBadge(p)))}
+   ${row('Start',ps.map(p=>esc(p.start||'—')+uns(p.startSure)))}
+   ${row('Application window',ps.map(p=>esc(p.apply||'—')+uns(p.applySure)))}
+   ${row('Contact email',ps.map(p=>p.email?esc(p.email)+uns(p.emailSure,'unsure'):'—'))}
+   ${row('My fit rating',ps.map(p=>esc(p.fit||'—')))}
+   ${row('Tuition / year',fees.map(f=>`<span class="${f!=null&&f===minOf(fees)?'best':''}">${eur(f)}</span>`),true)}
+   ${row('Est. total',tots.map(t=>`<span class="${t!=null&&t===minOf(tots)?'best':''}">${eur(t)}</span>`),true)}
+   ${row('Living / month',ps.map(p=>'~€'+p.living),true)}
+   ${row('Pluralism',ps.map(p=>'P'+p.pl+' · '+esc(PL[p.pl])))}
+   ${row('Fields',ps.map(p=>p.fields.map(x=>esc(F[x])).join('<br>')))}
+   ${row('Match score',ps.map(p=>`<span class="score">${score(p,mt)}%</span>`),true)}
+   ${row('My stars',ps.map(p=>starsHTML(p.id,rec(p.id).stars||0)))}
+   ${row('My notes',ps.map(p=>esc(rec(p.id).note||'—')))}
+   ${row('Notes',ps.map(p=>esc(p.note)))}
+   ${row('Data',ps.map(p=>p.checked?'<span class="ok">✓ checked</span>':'<span class="est">⚠ estimate</span>'))}
+   ${row('',ps.map(p=>`<div class="row"><button class="btn pri" data-open="${esc(p.id)}">Details</button><button class="btn" data-cmp="${esc(p.id)}">Remove</button></div>`))}
+  </tbody></table></div>`;}
+$('#clrCmp').onclick=()=>{S.cmp=[];update();};
+
+/* ---------- routing & render ---------- */
+const VIEWS=['map','list','ranking','compare'];
+function view(){const v=location.hash.slice(1);return VIEWS.includes(v)?v:'map';}
+function route(){document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px');const v=view();VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#rail').style.display=(v==='map'||v==='list')?'':'none';$('#filterBtn').style.visibility=(v==='map'||v==='list')?'':'hidden';
+  if(innerWidth>900)$('.wrap').style.gridTemplateColumns=(v==='map'||v==='list')?'':'minmax(0,1fr)';
+  if(v==='map'){initMap();setTimeout(()=>map&&map.invalidateSize(),50);}
+  render();}
+function render(){const n=P.filter(match).length;$('#count').textContent=n+' of '+P.length+' programmes match';$('#filterBtn').textContent='Filters · '+n;
+  const mine=P.filter(p=>isMine(p.id)).length;$('#nMine').hidden=!mine;$('#nMine').textContent=mine;$('#nCmp').hidden=!S.cmp.length;$('#nCmp').textContent=S.cmp.length;
+  syncFilterUI();const v=view();
+  if(v==='map')drawMap();if(v==='list')drawList();if(v==='ranking')drawRanking();if(v==='compare')drawCompare();}
+function update(keepDetail){save();render();if(!keepDetail)refreshDetail();}
+addEventListener('hashchange',route);
+addEventListener('resize',()=>{document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px');if(innerWidth>900)drawer(false);});
+route();
+}
+</script>
+</body>
+</html>
