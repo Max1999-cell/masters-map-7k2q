@@ -95,7 +95,6 @@ a{color:inherit}
   <div class="fg"><span class="lab">My spreadsheet</span><span class="seg" id="fList"><button data-l="all">All</button><button data-l="list">On my list</button><button data-l="new">Not on my list</button></span></div>
   <div class="fg"><span class="lab">Field</span><div class="chips" id="fField"></div></div>
   <div class="fg"><span class="lab">Language of teaching</span><div class="chips" id="fLang"></div></div>
-  <div class="fg"><span class="lab">My fit rating (from spreadsheet)</span><div class="chips" id="fFit"></div></div>
   <div class="fg"><span class="lab">Pluralism level (minimum)</span><div class="chips" id="fPl"></div></div>
   <div class="fg"><span class="lab">Degree type</span><div class="chips" id="fDeg"></div></div>
   <div class="fg"><span class="lab">Duration</span><div class="chips" id="fDur"></div></div>
@@ -284,14 +283,13 @@ const STATUS={'':'—',fav:'Shortlist',maybe:'Maybe',applied:'Applied',offer:'Of
 const SIZES=[['metro','Metropolis 1M+'],['large','Large 300k–1M'],['medium','Medium 100–300k'],['small','Small <100k']];
 const DUR=[['s','≤ 1 year'],['m','13–18 months'],['l','19–24 months']];
 const PL={3:'Core pluralist',2:'Strong pluralist elements',1:'Related field'};
-const WEIGHTS=[['pl','Pluralism'],['fit','My fit rating'],['cost','Low total cost'],['stars','My stars'],['size','City size match'],['dur','Duration match']];
-const FITV={'Strong':1,'Good':.75,'Check prereqs':.45,'Stretch':.2};
+const WEIGHTS=[['pl','Pluralism'],['cost','Low total cost'],['stars','My stars'],['size','City size match'],['dur','Duration match']];
 const LANGS=[['English','English only'],['bilingual','English + German / French'],['German','German'],['Unconfirmed','Not confirmed']];
 const langKey=p=>p.lang==='English'||p.lang==='German'||p.lang==='Unconfirmed'?p.lang:'bilingual';
 
 /* ---------- derived data ---------- */
 const sizeOf=pop=>pop>=1?'metro':pop>=.3?'large':pop>=.1?'medium':'small';
-P.forEach(p=>{p.lang=p.lang||'English';p.intAut=/sep|oct|aug|autumn|fall|winter|michaelmas/i.test(p.start||'')||!p.start;p.intSpr=/summer|spring|feb|jan|march|mar\b|apr/i.test(p.start||'');p.mUnknown=p.months==null;if(p.mUnknown)p.months=24;p.fitKey=p.fit||'none';const c=C[p.city]||[50,10,.5,1000];p.lat=c[0];p.lng=c[1];p.pop=c[2];p.living=c[3];p.size=sizeOf(c[2]);
+P.forEach(p=>{p.lang=p.lang||'English';p.intAut=/sep|oct|aug|autumn|fall|winter|michaelmas/i.test(p.start||'')||!p.start;p.intSpr=/summer|spring|feb|jan|march|mar\b|apr/i.test(p.start||'');p.mUnknown=p.months==null;if(p.mUnknown)p.months=24;const c=C[p.city]||[50,10,.5,1000];p.lat=c[0];p.lng=c[1];p.pop=c[2];p.living=c[3];p.size=sizeOf(c[2]);
   p.country=(K[p.cc]||[p.cc])[0];p.region=(K[p.cc]||[,'Other'])[1];p.format=p.format||'campus';
   p.degType=/joint|double|mundus/i.test(p.degree)?'Joint/Double':/MSc/.test(p.degree)?'MSc':/MPhil/.test(p.degree)?'MPhil':/MPA|MPP/.test(p.degree)?'MPA/MPP':/(^|\s)MA\b/.test(p.degree)?'MA':'Master (other)';
   p.dur=p.months<=12?'s':p.months<=18?'m':'l';});
@@ -305,7 +303,7 @@ const langBadge=p=>`<span class="lang ${p.lang==='English'?'en':p.lang==='German
 const eur=n=>n==null?'unknown':'€'+n.toLocaleString('en-GB');
 
 /* ---------- state ---------- */
-const DEF={pay:'EU',mode:'fade',r:{},order:[],cmp:[],f:{q:'',field:[],pl:0,deg:[],dur:[],fee:50000,unknown:true,size:[],reg:[],country:[],online:true,checked:false,mine:false,hideNo:false,list:'all',lang:[],fit:[],start:[],dates:false},w:{pl:3,fit:2,cost:2,stars:3,size:1,dur:1},prefSize:'',prefDur:'',sort:'score',tiles:false};
+const DEF={pay:'EU',mode:'fade',r:{},order:[],cmp:[],f:{q:'',field:[],pl:0,deg:[],dur:[],fee:50000,unknown:true,size:[],reg:[],country:[],online:true,checked:false,mine:false,hideNo:false,list:'all',lang:[],start:[],dates:false},w:{pl:3,cost:2,stars:3,size:1,dur:1},prefSize:'',prefDur:'',sort:'score',tiles:false};
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||'{}'));S.f=Object.assign(structuredClone(DEF.f),S.f);S.w=Object.assign({},DEF.w,S.w);}catch(e){S=structuredClone(DEF);}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
@@ -317,7 +315,6 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(
 function match(p){const f=S.f,r=rec(p.id);
   if(f.list==='list'&&!p.list)return false;if(f.list==='new'&&p.list)return false;
   if(f.lang.length&&!f.lang.includes(langKey(p)))return false;
-  if(f.fit.length&&!f.fit.includes(p.fitKey))return false;
   if(f.start.length&&!f.start.some(x=>x==='aut'?p.intAut:p.intSpr))return false;
   if(f.dates&&!p.applySure)return false;
   if(f.q){const hay=(p.name+' '+p.uni+' '+p.city+' '+p.country+' '+p.note+' '+p.lang+' '+(p.start||'')+' '+(p.apply||'')+' '+(p.email||'')+' '+p.fields.map(x=>F[x]).join(' ')).toLowerCase();
@@ -338,7 +335,6 @@ function match(p){const f=S.f,r=rec(p.id);
 const maxTotal=()=>Math.max(1,...P.map(p=>total(p,S.pay)||0));
 function score(p,mt){const w=S.w,r=rec(p.id);let s=0,ws=0;const add=(k,v)=>{s+=w[k]*v;ws+=w[k];};
   add('pl',p.pl/3);
-  add('fit',FITV[p.fit]??.5);
   const t=total(p,S.pay);add('cost',t==null?.4:1-t/mt);
   add('stars',(r.stars||0)/5);
   if(S.prefSize){const i=SIZES.findIndex(x=>x[0]===S.prefSize),j=SIZES.findIndex(x=>x[0]===p.size);add('size',[1,.5,.15,0][Math.abs(i-j)]);}
@@ -364,14 +360,13 @@ chips('#fSize',SIZES,'size');
 chips('#fReg',[...new Set(P.map(p=>p.region))].sort().map(x=>[x,x]),'reg');
 chips('#fLang',LANGS.map(([v,l])=>[v,l+' ('+P.filter(p=>langKey(p)===v).length+')']),'lang');
 chips('#fStart',[['aut','Autumn (Aug–Oct)'],['spr','Spring (Jan–Apr) possible']],'start');
-chips('#fFit',[['Strong','Strong'],['Good','Good'],['Check prereqs','Check prereqs'],['Stretch','Stretch'],['none','Not rated']],'fit');
 chips('#fCountry',[...new Set(P.map(p=>p.cc))].sort((a,b)=>K[a][0].localeCompare(K[b][0])).map(c=>[c,K[c][0]+' ('+P.filter(p=>p.cc===c).length+')']),'country');
 $('#prefSize').insertAdjacentHTML('beforeend',SIZES.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join(''));
 function syncFilterUI(){const f=S.f;
   $('#q').value=f.q;$('#fFee').value=f.fee;$('#fFeeOut').textContent=f.fee>=50000?'any':'≤ '+eur(+f.fee);
   $('#fUnknown').checked=f.unknown;$('#fOnline').checked=f.online;$('#fChecked').checked=f.checked;$('#fMine').checked=f.mine;$('#fHideNo').checked=f.hideNo;
   const mark=(el,arr)=>$$(el+' .chip').forEach(b=>b.setAttribute('aria-pressed',arr.includes(b.dataset.v)));
-  mark('#fField',f.field);mark('#fLang',f.lang);mark('#fStart',f.start);$('#fDates').checked=f.dates;mark('#fFit',f.fit);$$('#fList button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===f.list));mark('#fDeg',f.deg);mark('#fDur',f.dur);mark('#fSize',f.size);mark('#fReg',f.reg);mark('#fCountry',f.country);
+  mark('#fField',f.field);mark('#fLang',f.lang);mark('#fStart',f.start);$('#fDates').checked=f.dates;$$('#fList button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===f.list));mark('#fDeg',f.deg);mark('#fDur',f.dur);mark('#fSize',f.size);mark('#fReg',f.reg);mark('#fCountry',f.country);
   $$('#fPl .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===f.pl));
   $$('#payAs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.pay));
   $$('#fadeMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
@@ -428,7 +423,7 @@ function cardHTML(p,on,mt){const r=rec(p.id),fee=feeYear(p,S.pay),inCmp=S.cmp.in
   return `<article class="card ${on?'':'off'} ${isMine(p.id)?'mine':''}">
    <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(p.name)}</h3><span class="pl" data-l="${p.pl}" title="${esc(PL[p.pl])}">P${p.pl}</span></div>
    <div class="uni">${esc(p.uni)} · ${esc(p.city)}, ${esc(p.country)}</div>
-   <div>${p.list?`<span class="mylist">On my list${p.fit?' · fit: '+esc(p.fit):''}</span>`:''}${langBadge(p)}</div>
+   <div>${p.list?`<span class="mylist">On my list</span>`:''}${langBadge(p)}</div>
    <div class="facts"><span>${esc(p.degree)}</span><span>${dura(p)}</span><span><b>${eur(fee)}</b>/yr</span><span>≈ ${eur(total(p,S.pay))} total*</span>${p.format==='online'?'<span>Online</span>':''}<span class="score">${score(p,mt)}% match</span></div>
    <div>${p.fields.map(x=>`<span class="tag">${esc(F[x]||x)}</span>`).join('')}</div>
    <div>${p.checked?'<span class="ok">✓ fee & language checked Dec 2026</span>':'<span class="est">⚠ estimate — verify on official page</span>'}${r.status?` · <b>${esc(STATUS[r.status])}</b>`:''}</div>
@@ -461,7 +456,7 @@ function openDetail(id){const p=P.find(x=>x.id===id);if(!p)return;const r=rec(id
     <dt>Start</dt><dd>${esc(p.start||'—')}${uns(p.startSure)}</dd>
     <dt>Application window</dt><dd>${esc(p.apply||'—')}${uns(p.applySure)}</dd>
     <dt>Contact email</dt><dd>${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a> <button class="btn" style="min-height:32px;padding:0 8px" data-copy="${esc(p.email)}">Copy</button>${uns(p.emailSure,'general address / unsure')}`:'No email published — use the contact form on the official page'}</dd>
-    ${p.list?`<dt>My spreadsheet</dt><dd>On my list${p.fit?' · fit: <b>'+esc(p.fit)+'</b>':''}</dd>`:''}
+    ${p.list?`<dt>My spreadsheet</dt><dd>On my list</dd>`:''}
     <dt>Tuition / year</dt><dd>EU/EEA: <b>${eur(feeYear(p,'EU'))}</b> · non-EU: <b>${eur(feeYear(p,'NON'))}</b>${p.cur!=='EUR'?` <span class="count">(original: ${p.feeEU!=null?p.feeEU.toLocaleString('en-GB'):'?'} / ${p.feeNon!=null?p.feeNon.toLocaleString('en-GB'):'?'} ${esc(p.cur)})</span>`:''}</dd>
     <dt>Est. total</dt><dd>${eur(total(p,S.pay))} <span class="count">(${p.format==='online'?'tuition only — online':'tuition + ~€'+p.living+'/month living'}, ${S.pay==='EU'?'EU':'non-EU'} rate)</span></dd>
     <dt>Pluralism</dt><dd>P${p.pl} — ${esc(PL[p.pl])}</dd>
@@ -513,8 +508,8 @@ $('#exp').onclick=async()=>{const t=exportText();$('#ioBox').value=t;try{await n
 $('#dl').onclick=async()=>{const name='my-masters-ranking.json';
   if(window.claude&&window.claude.use){try{const d=await window.claude.use('downloads');if(d){await d.save({filename:name,data:exportText()});$('#ioMsg').textContent='Saved (if you confirmed the download).';return;}}catch(e){$('#ioMsg').textContent='Download declined or blocked — use Copy instead.';return;}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportText()],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('#ioMsg').textContent='Download started (if your browser allows it here).';}catch(e){$('#ioMsg').textContent='Downloads are blocked here — use Copy instead.';}};
-$('#csv').onclick=async()=>{const rows=[['Rank','Programme','University','City','Country','Stars','Status','Tuition €/yr','Months','Language','Fit','Start','Application window','Dates confirmed','Email','Notes']];
-  S.order.forEach((id,i)=>{const p=P.find(x=>x.id===id);if(!p)return;const r=rec(id);rows.push([i+1,p.name,p.uni,p.city,p.country,r.stars||'',STATUS[r.status||''],feeYear(p,S.pay)??'',p.mUnknown?'?':p.months,p.lang,p.fit||'',p.start||'',p.apply||'',p.applySure?'yes':'unsure',p.email||'',(r.note||'').replace(/\s+/g,' ')]);});
+$('#csv').onclick=async()=>{const rows=[['Rank','Programme','University','City','Country','Stars','Status','Tuition €/yr','Months','Language','Start','Application window','Dates confirmed','Email','Notes']];
+  S.order.forEach((id,i)=>{const p=P.find(x=>x.id===id);if(!p)return;const r=rec(id);rows.push([i+1,p.name,p.uni,p.city,p.country,r.stars||'',STATUS[r.status||''],feeYear(p,S.pay)??'',p.mUnknown?'?':p.months,p.lang,p.start||'',p.apply||'',p.applySure?'yes':'unsure',p.email||'',(r.note||'').replace(/\s+/g,' ')]);});
   const t=rows.map(r=>r.join('\t')).join('\n');$('#ioBox').value=t;try{await navigator.clipboard.writeText(t);$('#ioMsg').textContent='Copied as a table — paste into Excel / Google Sheets.';}catch(e){$('#ioMsg').textContent='Table is in the box above — copy it manually.';}};
 function importText(t){try{const d=JSON.parse(t);if(d.app!=='pluralist-masters')throw 0;
   Object.assign(S,{r:d.r||{},order:d.order||[],cmp:d.cmp||[],w:Object.assign({},DEF.w,d.w),prefSize:d.prefSize||'',prefDur:d.prefDur||'',pay:d.pay||S.pay});update();$('#ioMsg').textContent='Imported ✓ ('+Object.keys(S.r).length+' rated programmes)';}
@@ -537,7 +532,6 @@ function drawCompare(){const ps=S.cmp.map(id=>P.find(p=>p.id===id)).filter(Boole
    ${row('Start',ps.map(p=>esc(p.start||'—')+uns(p.startSure)))}
    ${row('Application window',ps.map(p=>esc(p.apply||'—')+uns(p.applySure)))}
    ${row('Contact email',ps.map(p=>p.email?esc(p.email)+uns(p.emailSure,'unsure'):'—'))}
-   ${row('My fit rating',ps.map(p=>esc(p.fit||'—')))}
    ${row('Tuition / year',fees.map(f=>`<span class="${f!=null&&f===minOf(fees)?'best':''}">${eur(f)}</span>`),true)}
    ${row('Est. total',tots.map(t=>`<span class="${t!=null&&t===minOf(tots)?'best':''}">${eur(t)}</span>`),true)}
    ${row('Living / month',ps.map(p=>'~€'+p.living),true)}

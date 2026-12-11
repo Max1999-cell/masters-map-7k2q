@@ -1,6 +1,6 @@
 # Econ, Society & Philosophy Masters: Europe
 
-An interactive map and list of **130 English- and German-taught master's programmes in Europe** (plus one in New York from my list) in pluralist and heterodox economics, political economy, socioeconomics, philosophy & economics / PPE, ecological economics, sociology, behavioural economics, economic history and technology policy. 73 of them come from my spreadsheet `Masters_Subjects_with_Programmes_2027_v4.xlsx` and are marked **On my list** with my fit rating. It has filters, personal star ratings, a drag-and-drop ranking, a side-by-side comparison and backup/export.
+An interactive map and list of **130 English- and German-taught master's programmes in Europe** (plus one in New York from my list) in pluralist and heterodox economics, political economy, socioeconomics, philosophy & economics / PPE, ecological economics, sociology, behavioural economics, economic history and technology policy. 73 of them come from my spreadsheet `Masters_Subjects_with_Programmes_2027_v4.xlsx` and are marked **On my list**. It has filters, personal star ratings, a drag-and-drop ranking, a side-by-side comparison and backup/export.
 
 ## Files
 
@@ -61,7 +61,7 @@ Open `programs.js`. Each programme is one block like this:
   url: "https://…",                      // official page ("" = app shows a web-search link)
   note: "Free text shown in details.",
   lang: "English",                       // optional; "German", "English/German", "Unconfirmed"…
-  list: true, fit: "Strong",              // optional: on my spreadsheet + my fit rating
+  list: true, fit: "Strong",              // optional: on my spreadsheet
   start: "Winter semester (Oct)", startSure: true,
   apply: "15 Mar – 15 May", applySure: true,     // usual application window
   email: "bbzi@hwr-berlin.de", emailSure: true }, // *Sure:false = shown as 'unsure'
